@@ -10,7 +10,7 @@ fail() {
 
 [[ $EUID -eq 0 ]] || fail '请使用 sudo 运行，例如 sudo ./setup-swap.sh'
 
-for command_name in swapon swapoff mkswap findmnt awk df du; do
+for command_name in swapon swapoff mkswap findmnt awk df du free; do
     command -v "$command_name" >/dev/null 2>&1 || fail "缺少命令：$command_name"
 done
 
@@ -56,6 +56,8 @@ needed_kb=$((SWAP_GB * 1024 * 1024))
 filesystem_type="$(findmnt -no FSTYPE --target /)"
 if [[ "$filesystem_type" == btrfs ]]; then
     command -v btrfs >/dev/null 2>&1 || fail '根分区是 Btrfs，但找不到 btrfs 命令（请安装 btrfs-progs）'
+else
+    command -v fallocate >/dev/null 2>&1 || fail '缺少 fallocate 命令'
 fi
 
 if (( swap_exists )); then
